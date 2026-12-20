@@ -195,10 +195,11 @@ jobs:
         env:
           VAULT_CA: ${{ github.workspace }}/iac/environments/homelab/vault-ca.crt
 
-      # The image is pinned by digest and the toolchain by version: the `ansible` package bundles
+      # The image is pinned by digest and every Python package by version and hash (deploy-requirements.txt, made
+      # with pip-compile --generate-hashes from ansible==13.8.0): the `ansible` package bundles
       # community.general and ansible.posix, so no collection download runs while the deploy key is mounted.
-      # openssh-client comes from Debian's signed archive and cannot be pinned by digest. Raise a pin in a
-      # reviewed PR. ansible-playbook exits 0 when no host matches, so a guard fails the deploy instead.
+      # openssh-client comes from Debian's signed archive and is not pinned: that is the one open
+      # input. Raise a pin in a reviewed PR. ansible-playbook exits 0 when no host matches, so a guard fails the deploy instead.
       - name: Deploy
         run: |
           docker run --rm --network host \
@@ -212,7 +213,7 @@ jobs:
             -e PLAYBOOK="$PLAYBOOK" \
             python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b sh -c '
               apt-get update -q >/dev/null && apt-get install -y -q --no-install-recommends openssh-client >/dev/null &&
-              pip install -q --no-cache-dir "ansible==13.8.0" &&
+              pip install -q --no-cache-dir --require-hashes -r /src/deploy-requirements.txt &&
               if ansible-playbook -i inventory/ "playbooks/$PLAYBOOK" --list-hosts | grep -q "hosts (0):"; then
                 echo "::error title=deploy::No hosts matched. The inventory does not carry this service."; exit 1;
               fi &&
