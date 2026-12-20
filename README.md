@@ -29,5 +29,5 @@ To deploy the service to its LXC, run `scripts/new-service.py <name> --vmid <n> 
 It prints the `deploy.json` for the service and writes the SSH CA play, the `deploy-<name>` Vault identity
 and the runbook. Commit that `deploy.json` here. The workflow then tests the code, compiles the Linux
 binary and runs the service's playbook on each push to `main`. It reads each secret that `deploy.json` lists
-from Vault with GitHub OIDC, and signs a 30-minute SSH certificate. The name of the repository, the
-service, the Vault role and the principal must match.
+from Vault with GitHub OIDC, and signs a 30-minute SSH certificate. Name the repository after the service,
+or pass `--cd-repo` to the scaffold, because the Vault role binds the repository by name.
