@@ -20,5 +20,14 @@ A Bun and TypeScript service skeleton with CI, built to sit behind Cloudflare Ac
 
 The frontend pair is `petedio-spa-template`. Its `/api/health` call matches this template's `/health` and `/api/health` routes.
 
-Deploy is not part of the template. Add it when the app has a host, modeled on pete-bot's
-`deploy.yml`.
+## Deploy
+
+The template carries `.github/workflows/deploy.yml` and `deploy.json`. The workflow stays dormant while
+`deploy.json` has an empty `service`, so a new repo deploys nothing.
+
+To deploy the service to its LXC, run `scripts/new-service.py <name> --vmid <n> --cd` in `petedio-iac`.
+It prints the `deploy.json` for the service and writes the SSH CA play, the `deploy-<name>` Vault identity
+and the runbook. Commit that `deploy.json` here. The workflow then tests the code, compiles the Linux
+binary and runs the service's playbook on each push to `main`. It reads each secret that `deploy.json` lists
+from Vault with GitHub OIDC, and signs a 30-minute SSH certificate. The name of the repository, the
+service, the Vault role and the principal must match.
