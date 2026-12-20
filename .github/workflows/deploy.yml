@@ -195,7 +195,10 @@ jobs:
         env:
           VAULT_CA: ${{ github.workspace }}/iac/environments/homelab/vault-ca.crt
 
-      # ansible-playbook exits 0 when no host matches, so a guard fails the deploy instead.
+      # The image is pinned by digest and the toolchain by version: the `ansible` package bundles
+      # community.general and ansible.posix, so no collection download runs while the deploy key is mounted.
+      # openssh-client comes from Debian's signed archive and cannot be pinned by digest. Raise a pin in a
+      # reviewed PR. ansible-playbook exits 0 when no host matches, so a guard fails the deploy instead.
       - name: Deploy
         run: |
           docker run --rm --network host \
@@ -207,10 +210,9 @@ jobs:
             -w /iac/ansible \
             -e ANSIBLE_HOST_KEY_CHECKING=False \
             -e PLAYBOOK="$PLAYBOOK" \
-            python:3.12-slim sh -c '
-              apt-get update -q >/dev/null && apt-get install -y -q openssh-client >/dev/null &&
-              pip install -q ansible-core &&
-              ansible-galaxy collection install community.general ansible.posix &&
+            python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b sh -c '
+              apt-get update -q >/dev/null && apt-get install -y -q --no-install-recommends openssh-client >/dev/null &&
+              pip install -q --no-cache-dir "ansible==13.8.0" &&
               if ansible-playbook -i inventory/ "playbooks/$PLAYBOOK" --list-hosts | grep -q "hosts (0):"; then
                 echo "::error title=deploy::No hosts matched. The inventory does not carry this service."; exit 1;
               fi &&
