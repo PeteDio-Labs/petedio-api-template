@@ -22,7 +22,7 @@ jobs:
   check:
     # Runner policy: pure CI runs on GitHub-hosted runners. This repo is public, so it never
     # falls back to a lab runner (a fork pull request would run its code there). A private
-    # repo made from this template sets the CI_RUNNER variable instead; see vault Practices/ci-runners.
+    # repo made from this template changes runs-on to the CI_RUNNER expression; see vault Practices/ci-runners.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
